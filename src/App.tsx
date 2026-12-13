@@ -366,8 +366,8 @@ export default function App() {
   const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
 
   return (
-    <div className="min-h-screen bg-[#BFDBFE] flex items-center justify-center p-0 sm:p-4 font-sans select-none">
-      <div className="w-full max-w-[400px] min-h-screen sm:min-h-[760px] sm:rounded-[32px] overflow-hidden shadow-2xl border-4 border-[#2563EB] flex flex-col relative bg-[#BFDBFE] text-[#172554]">
+    <div className="min-h-[100dvh] bg-[#BFDBFE] flex items-center justify-center p-0 sm:p-4 font-sans select-none">
+      <div className="w-full sm:max-w-[400px] min-h-[100dvh] sm:min-h-[760px] sm:rounded-[32px] overflow-hidden shadow-2xl sm:border-4 border-[#2563EB] flex flex-col relative bg-[#BFDBFE] text-[#172554]">
         {/* 1. SPLASH SCREEN */}
         {screen === 'splash' && (
           <div
@@ -618,7 +618,7 @@ export default function App() {
                 </button>
               </div>
 
-              <div className="bg-white rounded-3xl border-4 border-[#2563EB] shadow-xl p-4 flex-1 flex flex-col justify-center space-y-2.5">
+              <div className="bg-white rounded-3xl border-4 border-[#2563EB] shadow-xl p-4 flex flex-col space-y-2.5">
                 <div className="text-center text-xs font-extrabold uppercase tracking-wider text-[#172554]">
                   Players ({players.length}/5)
                 </div>
