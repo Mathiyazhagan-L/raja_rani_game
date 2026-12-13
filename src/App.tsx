@@ -182,12 +182,7 @@ export default function App() {
       setRoleTimer((t) => {
         if (t <= 1) {
           clearInterval(interval);
-          if (revealIdx + 1 < players.length) {
-            setRevealIdx(revealIdx + 1);
-            setScreen('pass');
-          } else {
-            setScreen('guess');
-          }
+          setScreen('guess');
           return 0;
         }
         return t - 1;
@@ -714,14 +709,7 @@ export default function App() {
             </div>
 
             <button
-              onClick={() => {
-                if (revealIdx + 1 < players.length) {
-                  setRevealIdx(revealIdx + 1);
-                  setScreen('pass');
-                } else {
-                  setScreen('guess');
-                }
-              }}
+              onClick={() => setScreen('guess')}
               className="w-full py-3.5 rounded-2xl bg-gradient-to-b from-[#f472b6] to-[#EC4899] text-white font-black text-lg shadow-[0_5px_0_#9d174d] active:translate-y-1 transition"
             >
               GOT IT! ({roleTimer}s)
