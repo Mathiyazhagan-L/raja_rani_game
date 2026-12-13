@@ -787,37 +787,42 @@ export default function App() {
 
         {/* 7. WHO IS THE THIEF? */}
         {screen === 'guess' && (
-          <div className="flex-1 flex flex-col">
-            <div className="bg-[#2563EB] text-white px-4 py-3.5 flex items-center justify-between shadow">
+          <div className="flex-1 relative flex flex-col overflow-hidden bg-[#2563EB]">
+            <img
+              src="/assets/royal-bg.jpg"
+              alt="Royal Background"
+              className="absolute inset-0 w-full h-full object-cover object-top scale-[1.08]"
+            />
+            <div className="relative z-10 bg-[#2563EB] text-white px-4 py-3.5 flex items-center justify-between shadow-md border-b-2 border-[#FBCFE8]/40">
               <div className="flex items-center gap-2 font-bold">
-                <Crown className="w-5 h-5 text-amber-400" /> Raja Rani
+                <Crown className="w-5 h-5 text-[#fde047]" /> Raja Rani
               </div>
-              <div className="flex items-center gap-1.5 text-sm font-bold bg-black/30 px-3 py-1 rounded-full">
-                <Clock className="w-4 h-4 text-amber-300" /> {formatTime(timer)}
+              <div className="text-xs font-extrabold bg-[#EC4899] px-3 py-1 rounded-full">
+                Round {round} / {totalRounds}
               </div>
             </div>
 
-            <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div className="relative z-10 p-5 flex-1 flex flex-col justify-between space-y-4">
               <div className="space-y-4">
                 {policePlayer && (
-                  <div className="bg-white rounded-2xl border-2 border-[#EC4899] p-3 flex items-center gap-3 shadow">
+                  <div className="bg-white rounded-3xl border-4 border-[#EC4899] p-3.5 flex items-center gap-3.5 shadow-xl">
                     <img
                       src="/assets/police.jpg"
                       alt="Police"
-                      className="w-12 h-12 rounded-xl object-cover border border-[#2563EB]"
+                      className="w-14 h-14 rounded-2xl object-cover border-2 border-[#2563EB]"
                     />
                     <div className="text-left">
                       <div className="text-xs font-extrabold uppercase text-[#EC4899]">
                         Police • 500 PTS
                       </div>
-                      <div className="font-black text-base text-[#172554]">
+                      <div className="font-black text-lg text-[#172554]">
                         {policePlayer.name}
                       </div>
                     </div>
                   </div>
                 )}
 
-                <h2 className="text-2xl font-black text-center text-[#172554]">
+                <h2 className="text-2xl font-black text-center text-white drop-shadow-[0_2px_0_#172554]">
                   Who is the Thirudan?
                 </h2>
 
@@ -831,22 +836,24 @@ export default function App() {
                           key={p.id}
                           onClick={() => isLocalPolice && setSelectedSuspectId(p.id)}
                           disabled={!isLocalPolice}
-                          className={`p-4 rounded-2xl border-2 flex flex-col items-center gap-2 relative transition ${
+                          className={`p-4 rounded-3xl border-4 flex flex-col items-center gap-2.5 relative transition shadow-lg ${
                             selected
-                              ? 'bg-[#fce7f3] border-[#E5AD35] shadow-md'
+                              ? 'bg-[#FBCFE8] border-[#fde047] scale-[1.02]'
                               : nervousBaitId === p.id
                                 ? 'bg-amber-50 border-amber-400 animate-pulse'
-                                : 'bg-white border-[#2563EB]/15'
-                          } ${!isLocalPolice ? 'opacity-75 cursor-not-allowed' : ''}`}
+                                : 'bg-white border-[#2563EB]'
+                          } ${!isLocalPolice ? 'opacity-90 cursor-not-allowed' : 'cursor-pointer'}`}
                         >
                           {selected && (
-                            <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#2563EB] text-white flex items-center justify-center">
-                              <Check className="w-3 h-3" />
+                            <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#EC4899] text-white flex items-center justify-center shadow">
+                              <Check className="w-3.5 h-3.5" />
                             </span>
                           )}
-                          <span className="text-4xl">{p.avatar}</span>
-                          <span className="font-bold text-sm text-[#172554]">
-                            {p.name} {nervousBaitId === p.id ? '💦' : ''}
+                          <div className="w-14 h-14 rounded-full bg-gradient-to-b from-[#2563EB] to-[#172554] border-2 border-[#fde047] flex items-center justify-center text-2xl font-black text-[#fde047] shadow-inner">
+                            ?
+                          </div>
+                          <span className="font-extrabold text-sm text-[#172554] truncate max-w-full">
+                            {p.name}
                           </span>
                         </button>
                       );
@@ -858,12 +865,12 @@ export default function App() {
                 <button
                   onClick={handleSubmitGuess}
                   disabled={selectedSuspectId === null}
-                  className="w-full py-4 rounded-2xl bg-[#2563EB] disabled:opacity-50 text-white font-bold text-lg shadow-lg transition"
+                  className="w-full py-4 rounded-2xl bg-gradient-to-b from-[#f472b6] to-[#EC4899] disabled:opacity-50 text-white font-black text-lg shadow-[0_5px_0_#9d174d] active:translate-y-1 transition"
                 >
                   Arrest Suspect
                 </button>
               ) : (
-                <div className="w-full py-4 rounded-2xl bg-white border-2 border-[#2563EB]/30 text-center text-sm font-bold text-[#172554]">
+                <div className="w-full py-4 rounded-2xl bg-white border-4 border-[#EC4899] text-center text-sm font-extrabold text-[#172554] shadow-xl">
                   Waiting for {policePlayer?.name} (Police) to arrest...
                 </div>
               )}
