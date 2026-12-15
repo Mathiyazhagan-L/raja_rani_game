@@ -143,6 +143,7 @@ export default function App() {
   const [totalRounds] = useState(10);
   const [timer, setTimer] = useState(30);
   const [roleTimer, setRoleTimer] = useState(5);
+  const [isOfflineMode, setIsOfflineMode] = useState(false);
   const [doubleStakes, setDoubleStakes] = useState(false);
   const [nervousBaitId, setNervousBaitId] = useState<number | null>(null);
   const [pickpocketBonus, setPickpocketBonus] = useState(0);
@@ -182,7 +183,12 @@ export default function App() {
       setRoleTimer((t) => {
         if (t <= 1) {
           clearInterval(interval);
-          setScreen('guess');
+          if (isOfflineMode && revealIdx + 1 < players.length) {
+            setRevealIdx(revealIdx + 1);
+            setScreen('pass');
+          } else {
+            setScreen('guess');
+          }
           return 0;
         }
         return t - 1;
@@ -205,7 +211,22 @@ export default function App() {
     return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
   };
 
+  const handleStartOffline = () => {
+    setIsOfflineMode(true);
+    setRoomCode('OFFLINE');
+    setPlayers(
+      Array.from({ length: 5 }, (_, i) => ({
+        id: i + 1,
+        name: `Player ${i + 1}`,
+        avatar: AVATARS[i % AVATARS.length],
+        score: 0,
+      }))
+    );
+    setScreen('lobby');
+  };
+
   const handleCreateRoom = async () => {
+    setIsOfflineMode(false);
     if (!hostName.trim()) return;
     const code = String(Math.floor(1000 + Math.random() * 9000));
     setRoomCode(code);
@@ -260,25 +281,27 @@ export default function App() {
   };
 
   const startRound = async (currentPlayers: Player[], nextRound: number) => {
-    try {
-      const res = await fetch(`/api/rooms/${roomCode}/start`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ round: nextRound }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setPlayers(data.players);
-        const myIdx = data.players.findIndex(
-          (p: Player) => p.name.toLowerCase().replace(' (host)', '') === myName
-        );
-        setRevealIdx(myIdx >= 0 ? myIdx : 0);
-        setRound(nextRound);
-        setScreen('pass');
-        return;
+    if (!isOfflineMode) {
+      try {
+        const res = await fetch(`/api/rooms/${roomCode}/start`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ round: nextRound }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setPlayers(data.players);
+          const myIdx = data.players.findIndex(
+            (p: Player) => p.name.toLowerCase().replace(' (host)', '') === myName
+          );
+          setRevealIdx(myIdx >= 0 ? myIdx : 0);
+          setRound(nextRound);
+          setScreen('pass');
+          return;
+        }
+      } catch {
+        // fallback to local
       }
-    } catch {
-      // fallback to local
     }
     const assigned = shuffle(getRolesForCount(currentPlayers.length));
     const updated = currentPlayers.map((p, idx) => ({
@@ -309,20 +332,22 @@ export default function App() {
 
   const handleSubmitGuess = async () => {
     if (selectedSuspectId === null) return;
-    try {
-      const res = await fetch(`/api/rooms/${roomCode}/arrest`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ suspectId: selectedSuspectId }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setPlayers(data.players);
-        setScreen('roundResult');
-        return;
+    if (!isOfflineMode) {
+      try {
+        const res = await fetch(`/api/rooms/${roomCode}/arrest`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ suspectId: selectedSuspectId }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setPlayers(data.players);
+          setScreen('roundResult');
+          return;
+        }
+      } catch {
+        // fallback to local
       }
-    } catch {
-      // fallback to local
     }
     const thirudan = players.find((p) => p.role === 'thirudan');
     const isCorrect = thirudan?.id === selectedSuspectId;
@@ -356,6 +381,7 @@ export default function App() {
   const isGuessCorrect = selectedSuspectId === thiefPlayer?.id;
   const myName = (hostName || joinName).trim().toLowerCase();
   const isLocalPolice =
+    isOfflineMode ||
     !myName ||
     (policePlayer?.name.toLowerCase().replace(' (host)', '') === myName);
   const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
@@ -509,7 +535,13 @@ export default function App() {
                   disabled={!hostName.trim()}
                   className="w-full py-4 rounded-2xl bg-gradient-to-b from-[#f472b6] to-[#EC4899] disabled:opacity-50 text-white font-black text-lg shadow-[0_5px_0_#9d174d] active:translate-y-1 transition"
                 >
-                  Create Room
+                  Create Room (Online)
+                </button>
+                <button
+                  onClick={handleStartOffline}
+                  className="w-full py-3.5 rounded-2xl bg-[#2563EB] text-white font-black text-base shadow-[0_4px_0_#172554] active:translate-y-1 transition"
+                >
+                  📱 1-Phone Offline (Pass &amp; Play)
                 </button>
                 <div className="bg-[#BFDBFE]/40 rounded-xl p-2.5 text-center text-xs font-semibold text-[#172554]">
                   Share the Room Code with your friends
@@ -629,9 +661,22 @@ export default function App() {
                       }`}
                     >
                       <span className="text-xl">{p.avatar}</span>
-                      <span className="font-bold text-sm text-[#172554] flex-1">
-                        {p.name}
-                      </span>
+                      {isOfflineMode ? (
+                        <input
+                          type="text"
+                          value={p.name}
+                          onChange={(e) => {
+                            const next = [...players];
+                            next[idx] = { ...next[idx], name: e.target.value };
+                            setPlayers(next);
+                          }}
+                          className="bg-transparent font-bold text-sm text-[#172554] flex-1 focus:outline-none"
+                        />
+                      ) : (
+                        <span className="font-bold text-sm text-[#172554] flex-1">
+                          {p.name}
+                        </span>
+                      )}
                       <span className="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold tracking-wide">
                         READY
                       </span>
@@ -640,7 +685,7 @@ export default function App() {
                 </div>
               </div>
 
-              {hostName.trim() ? (
+              {isOfflineMode || hostName.trim() ? (
                 <button
                   onClick={() => startRound(players, 1)}
                   className="w-full py-4 rounded-2xl bg-gradient-to-b from-[#f472b6] to-[#EC4899] text-white font-black text-lg shadow-[0_5px_0_#9d174d] active:translate-y-1 transition"
@@ -671,7 +716,7 @@ export default function App() {
               <div className="absolute inset-3 rounded-2xl border-2 border-dashed border-[#fde047]/50 pointer-events-none" />
               <div className="text-6xl drop-shadow">👑</div>
               <div className="text-xl font-black tracking-widest text-[#fde047]">
-                RAJA RANI
+                {isOfflineMode ? players[revealIdx].name : 'RAJA RANI'}
               </div>
               <div className="text-xs font-bold text-white/80 bg-[#EC4899] px-4 py-1 rounded-full">
                 TAP TO FLIP
@@ -709,7 +754,14 @@ export default function App() {
             </div>
 
             <button
-              onClick={() => setScreen('guess')}
+              onClick={() => {
+                if (isOfflineMode && revealIdx + 1 < players.length) {
+                  setRevealIdx(revealIdx + 1);
+                  setScreen('pass');
+                } else {
+                  setScreen('guess');
+                }
+              }}
               className="w-full py-3.5 rounded-2xl bg-gradient-to-b from-[#f472b6] to-[#EC4899] text-white font-black text-lg shadow-[0_5px_0_#9d174d] active:translate-y-1 transition"
             >
               GOT IT! ({roleTimer}s)
