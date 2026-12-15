@@ -149,6 +149,24 @@ export default function App() {
   const [pickpocketBonus, setPickpocketBonus] = useState(0);
 
   useEffect(() => {
+    const onPopState = (e: PopStateEvent) => {
+      if (e.state?.screen) {
+        setScreen(e.state.screen);
+      } else {
+        setScreen('home');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (window.history.state?.screen !== screen) {
+      window.history.pushState({ screen }, '');
+    }
+  }, [screen]);
+
+  useEffect(() => {
     if ((screen !== 'lobby' && screen !== 'guess') || !roomCode) return;
     const localName = (hostName || joinName).trim().toLowerCase();
     const id = setInterval(async () => {
