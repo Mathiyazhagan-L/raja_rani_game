@@ -444,11 +444,6 @@ export default function App() {
               aria-label="Join Room"
               className="absolute top-[59.5%] left-1/2 -translate-x-1/2 w-[50%] h-[8.5%] rounded-2xl bg-transparent cursor-pointer"
             />
-            <button
-              onClick={() => setScreen('howToPlay')}
-              aria-label="How to Play"
-              className="absolute top-[69.5%] left-1/2 -translate-x-1/2 w-[50%] h-[8.5%] rounded-2xl bg-transparent cursor-pointer"
-            />
           </div>
         )}
 
