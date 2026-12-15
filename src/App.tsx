@@ -437,12 +437,12 @@ export default function App() {
             <button
               onClick={() => setScreen('create')}
               aria-label="Create Room"
-              className="absolute top-[49.5%] left-1/2 -translate-x-1/2 w-[50%] h-[8.5%] rounded-2xl bg-transparent cursor-pointer"
+              className="absolute top-[51%] left-1/2 -translate-x-1/2 w-[58%] h-[10.5%] rounded-2xl bg-transparent cursor-pointer"
             />
             <button
               onClick={() => setScreen('join')}
               aria-label="Join Room"
-              className="absolute top-[59.5%] left-1/2 -translate-x-1/2 w-[50%] h-[8.5%] rounded-2xl bg-transparent cursor-pointer"
+              className="absolute top-[63%] left-1/2 -translate-x-1/2 w-[58%] h-[10.5%] rounded-2xl bg-transparent cursor-pointer"
             />
           </div>
         )}
