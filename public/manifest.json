@@ -9,7 +9,7 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/assets/splash-mascots.jpg",
+      "src": "/assets/splash-bg.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any maskable"
